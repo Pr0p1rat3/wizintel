@@ -24,7 +24,7 @@ class TruffleHogCollector(BaseCollector):
     binary_name: ClassVar[str | None] = "trufflehog"
 
     def build_command(self, target: Target, _config: CollectorContext) -> list[str]:
-        return ["trufflehog", "github", "--repo", target.value, "--json"]
+        return ["trufflehog", "github", "--repo", target.value, "--json", "--no-verification"]
 
     def parse_output(self, raw_output: str) -> list[Finding]:
         findings: list[Finding] = []

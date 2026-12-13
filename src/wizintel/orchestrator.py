@@ -66,6 +66,9 @@ def run_scan(
     warnings: list[str] = []
     errors: list[str] = []
     collectors_run: list[str] = []
+    successful_collectors = 0
+    if not selected_collectors:
+        errors.append("No collectors are enabled for this target.")
 
     for collector in selected_collectors:
         settings = config.collector_settings(collector.name)
@@ -76,6 +79,7 @@ def run_scan(
             settings=settings.model_dump(mode="json"),
         )
         result = collector.run(target, config, context, logger=logger)
+        successful_collectors += int(result.succeeded)
         warnings.extend(result.warnings)
         errors.extend(result.errors)
         if result.command:
@@ -93,7 +97,12 @@ def run_scan(
     )
     storage.save_findings(scored_findings)
 
-    status = "partial" if errors else "completed"
+    if not successful_collectors:
+        status = "failed"
+    elif successful_collectors < len(selected_collectors):
+        status = "partial"
+    else:
+        status = "completed"
     completed_scan = scan.model_copy(
         update={
             "completed_at": utc_now(),

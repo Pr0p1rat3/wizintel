@@ -120,7 +120,12 @@ class WizIntelConfig(BaseModel):
     scoring: ScoringSettings = Field(default_factory=ScoringSettings)
 
     def collector_settings(self, collector_name: str) -> CollectorSettings:
-        return self.collectors.get(collector_name, CollectorSettings())
+        settings = self.collectors.get(collector_name)
+        if settings is None:
+            return CollectorSettings(enabled=collector_name != "spiderfoot")
+        if collector_name == "spiderfoot" and "enabled" not in settings.model_fields_set:
+            return settings.model_copy(update={"enabled": False})
+        return settings
 
     @property
     def data_dir(self) -> Path:

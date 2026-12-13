@@ -36,12 +36,12 @@ sherlock username --print-found --json <output_file>
 
 ## TruffleHog
 
-Public repository secret exposure checks. Secret values are redacted and raw values are not stored.
+Public repository secret exposure checks. Secret values are redacted and raw values are not stored. Credential verification is disabled to avoid contacting credential providers.
 
 ```bash
-trufflehog github --repo https://github.com/org/repo --json
+trufflehog github --repo https://github.com/org/repo --json --no-verification
 ```
 
 ## SpiderFoot
 
-Disabled by default in v1. The placeholder exists so a future passive-only connector can be added without changing the orchestration model.
+Disabled by default in v1. The placeholder cannot execute even if enabled, and emits a warning until a passive connector is implemented.

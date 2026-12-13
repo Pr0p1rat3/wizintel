@@ -101,6 +101,8 @@ def tools_check(
             version = "-"
         if not settings.enabled:
             status = "disabled"
+        elif not collector.implemented:
+            status = "not implemented"
         elif found:
             status = "ready"
         else:
@@ -293,13 +295,15 @@ def _run_scan(
     except (AuthorizationError, ActiveScanNotSupportedError) as exc:
         console.print(f"[red]{exc}[/red]")
         raise typer.Exit(2) from exc
-    console.print(f"[green]Scan complete:[/green] {execution.scan.id}")
+    console.print(f"Scan {execution.scan.status}: {execution.scan.id}")
     console.print(f"Findings: {execution.scan.findings_count}")
     console.print(f"Output: {execution.output_dir}")
     for warning in execution.warnings:
         console.print(f"[yellow]Warning:[/yellow] {warning}")
     for error in execution.errors:
         console.print(f"[red]Error:[/red] {error}")
+    if execution.scan.status != "completed":
+        raise typer.Exit(1)
 
 
 def _write_requested_reports(

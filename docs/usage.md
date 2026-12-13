@@ -21,6 +21,10 @@ wizintel scan username somehandle --passive
 wizintel scan github https://github.com/org/repo --passive
 ```
 
+Scans are completed when every selected collector succeeds, partial when some succeed,
+and failed when none succeed or no collectors are selected. Partial and failed scans
+exit with a nonzero status. Findings from failed collectors are retained when available.
+
 Generate reports:
 
 ```bash
