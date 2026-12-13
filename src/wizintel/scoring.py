@@ -47,8 +47,6 @@ def score_finding(
     elif finding.finding_type == "secret_exposure":
         verified = bool(finding.evidence.get("verified"))
         severity = "high" if verified else "medium"
-        if "credential-indicator" in finding.tags:
-            severity = "high"
 
     # TODO: Add future analyst override and multi-indicator critical assignment.
     return finding.model_copy(update={"severity": severity})

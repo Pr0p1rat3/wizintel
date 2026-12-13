@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import re
-from pathlib import Path
 from typing import Any, ClassVar
 
 from wizintel.collectors.base import BaseCollector, make_finding
@@ -12,7 +11,6 @@ from wizintel.normalizers.hosts import normalize_url
 from wizintel.schemas.collector import CollectorContext
 from wizintel.schemas.finding import Finding
 from wizintel.schemas.target import Target, TargetType
-from wizintel.utils.subprocess_runner import SubprocessResult
 
 
 class SherlockCollector(BaseCollector):
@@ -25,22 +23,8 @@ class SherlockCollector(BaseCollector):
     requires_binary: ClassVar[bool] = True
     binary_name: ClassVar[str | None] = "sherlock"
 
-    def build_command(self, target: Target, config: CollectorContext) -> list[str]:
-        return [
-            "sherlock",
-            target.value,
-            "--print-found",
-            "--json",
-            str(self._output_file(config)),
-        ]
-
-    def collect_raw_output(
-        self, subprocess_result: SubprocessResult, context: CollectorContext
-    ) -> str:
-        output_file = self._output_file(context)
-        if output_file.exists():
-            return output_file.read_text(encoding="utf-8", errors="replace")
-        return subprocess_result.stdout
+    def build_command(self, target: Target, _config: CollectorContext) -> list[str]:
+        return ["sherlock", target.value, "--print-found"]
 
     def parse_output(self, raw_output: str) -> list[Finding]:
         if not raw_output.strip():
@@ -105,6 +89,3 @@ class SherlockCollector(BaseCollector):
                 "note": "Unverified public profile match; analyst review required.",
             },
         )
-
-    def _output_file(self, context: CollectorContext) -> Path:
-        return context.output_dir / "sherlock.json"

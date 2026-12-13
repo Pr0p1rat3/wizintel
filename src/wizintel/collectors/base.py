@@ -25,6 +25,7 @@ class BaseCollector(ABC):
     passive_only: ClassVar[bool] = True
     requires_binary: ClassVar[bool] = True
     binary_name: ClassVar[str | None] = None
+    implemented: ClassVar[bool] = True
 
     def is_available(self) -> bool:
         """Return whether this collector can run in the current environment."""
@@ -53,6 +54,9 @@ class BaseCollector(ABC):
     ) -> CollectorResult:
         """Run a collector and return structured findings without crashing the scan."""
         result = CollectorResult(collector=self.name)
+        if not self.implemented:
+            result.warnings.append(f"{self.name} integration is not implemented and cannot run.")
+            return result
         if target.type not in self.supported_target_types:
             result.warnings.append(f"{self.name} does not support target type {target.type}.")
             return result
@@ -75,7 +79,7 @@ class BaseCollector(ABC):
                 result.errors.append(f"{self.name} timed out after {timeout} seconds.")
             elif subprocess_result.returncode != 0:
                 stderr = subprocess_result.stderr.strip()
-                result.warnings.append(
+                result.errors.append(
                     f"{self.name} exited with code {subprocess_result.returncode}: {stderr}"
                 )
             findings = self.parse_output(raw_output)
@@ -83,6 +87,7 @@ class BaseCollector(ABC):
                 finding.model_copy(update={"collector": self.name, "scan_id": context.scan_id})
                 for finding in findings
             ]
+            result.succeeded = subprocess_result.ok
         except Exception as exc:
             result.errors.append(f"{self.name} failed: {exc}")
             if logger is not None:

@@ -24,6 +24,7 @@ class SpiderFootCollector(BaseCollector):
     passive_only: ClassVar[bool] = True
     requires_binary: ClassVar[bool] = True
     binary_name: ClassVar[str | None] = "spiderfoot"
+    implemented: ClassVar[bool] = False
 
     def build_command(self, target: Target, _config: CollectorContext) -> list[str]:
         # TODO: Implement a strictly passive SpiderFoot connector in v2.

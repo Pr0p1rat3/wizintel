@@ -101,6 +101,8 @@ def tools_check(
             version = "-"
         if not settings.enabled:
             status = "disabled"
+        elif not collector.implemented:
+            status = "not implemented"
         elif found:
             status = "ready"
         else:
@@ -133,7 +135,7 @@ def scan_domain(
             "--authorized/--not-authorized",
             help="Confirm you are authorized to assess this target.",
         ),
-    ] = True,
+    ] = False,
 ) -> None:
     """Run passive domain OSINT collectors."""
     _run_scan("domain", value, passive, config_path, scope_note, authorized)
@@ -157,7 +159,7 @@ def scan_email(
             "--authorized/--not-authorized",
             help="Confirm you are authorized to assess this target.",
         ),
-    ] = True,
+    ] = False,
 ) -> None:
     """Run passive email-oriented OSINT where supported."""
     _run_scan("email", value, passive, config_path, scope_note, authorized)
@@ -181,7 +183,7 @@ def scan_username(
             "--authorized/--not-authorized",
             help="Confirm you are authorized to assess this target.",
         ),
-    ] = True,
+    ] = False,
 ) -> None:
     """Run Sherlock public profile discovery."""
     _run_scan("username", value, passive, config_path, scope_note, authorized)
@@ -205,7 +207,7 @@ def scan_github(
             "--authorized/--not-authorized",
             help="Confirm you are authorized to assess this target.",
         ),
-    ] = True,
+    ] = False,
 ) -> None:
     """Run safe public-repository TruffleHog checks."""
     _run_scan("github_repo", value, passive, config_path, scope_note, authorized)
@@ -293,13 +295,15 @@ def _run_scan(
     except (AuthorizationError, ActiveScanNotSupportedError) as exc:
         console.print(f"[red]{exc}[/red]")
         raise typer.Exit(2) from exc
-    console.print(f"[green]Scan complete:[/green] {execution.scan.id}")
+    console.print(f"Scan {execution.scan.status}: {execution.scan.id}")
     console.print(f"Findings: {execution.scan.findings_count}")
     console.print(f"Output: {execution.output_dir}")
     for warning in execution.warnings:
         console.print(f"[yellow]Warning:[/yellow] {warning}")
     for error in execution.errors:
         console.print(f"[red]Error:[/red] {error}")
+    if execution.scan.status != "completed":
+        raise typer.Exit(1)
 
 
 def _write_requested_reports(
