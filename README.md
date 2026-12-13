@@ -56,16 +56,16 @@ Missing tools produce warnings and do not crash the whole scan.
 ```bash
 wizintel init
 wizintel tools check
-wizintel scan domain example.com --passive
+wizintel scan domain example.com --passive --authorized
 wizintel report latest --html
 ```
 
 More examples:
 
 ```bash
-wizintel scan email user@example.com --passive
-wizintel scan username somehandle --passive
-wizintel scan github https://github.com/org/repo --passive
+wizintel scan email user@example.com --passive --authorized
+wizintel scan username somehandle --passive --authorized
+wizintel scan github https://github.com/org/repo --passive --authorized
 wizintel report case case_20260624_120000_abcd1234 --json
 wizintel report case case_20260624_120000_abcd1234 --csv
 ```

@@ -111,8 +111,18 @@ def run_scan(
             "findings_count": len(scored_findings),
         }
     )
-    storage.update_scan(completed_scan)
-    write_default_artifacts(completed_scan, scored_findings, output_dir)
+    try:
+        write_default_artifacts(completed_scan, scored_findings, output_dir)
+        storage.update_scan(completed_scan)
+    except Exception:
+        failed_scan = completed_scan.model_copy(update={"status": "failed"})
+        storage.update_scan(failed_scan)
+        for filename in ("findings.json", "findings.csv", "report.html"):
+            try:
+                (output_dir / filename).unlink(missing_ok=True)
+            except OSError:
+                logger.exception("Could not remove incomplete report %s", filename)
+        raise
     logger.info("findings_count=%s status=%s", len(scored_findings), status)
     return ScanExecution(
         scan=completed_scan,

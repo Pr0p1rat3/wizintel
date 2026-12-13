@@ -117,6 +117,6 @@ def test_cli_returns_scan_status(tmp_path, monkeypatch, availability, exit_code,
         patch.object(SubfinderCollector, "is_available", side_effect=availability),
         patch.object(BaseCollector, "run", run_with_fixture),
     ):
-        result = CliRunner().invoke(app, ["scan", "domain", "example.com"])
+        result = CliRunner().invoke(app, ["scan", "domain", "example.com", "--authorized"])
     assert result.exit_code == exit_code
     assert f"Scan {status}:" in result.output

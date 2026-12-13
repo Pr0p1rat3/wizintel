@@ -31,7 +31,7 @@ amass enum -passive -d example.com -json <output_file>
 Public username profile discovery. Results are labeled as unverified public profile matches.
 
 ```bash
-sherlock username --print-found --json <output_file>
+sherlock username --print-found
 ```
 
 ## TruffleHog

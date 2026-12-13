@@ -32,5 +32,11 @@ def write_csv_report(
             exported = serialize_finding(finding, include_sensitive=include_sensitive)
             row = {column: exported[column] for column in columns}
             row["tags"] = ",".join(exported["tags"])
+            for column, value in row.items():
+                if isinstance(value, str) and (
+                    value.lstrip(" \t\r\n").startswith(("=", "+", "-", "@"))
+                    or value.startswith(("\t", "\r", "\n"))
+                ):
+                    row[column] = "'" + value
             writer.writerow(row)
     return output_path

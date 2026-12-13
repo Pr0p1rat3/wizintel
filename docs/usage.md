@@ -15,15 +15,18 @@ wizintel tools check
 Run passive scans:
 
 ```bash
-wizintel scan domain example.com --passive
-wizintel scan email user@example.com --passive
-wizintel scan username somehandle --passive
-wizintel scan github https://github.com/org/repo --passive
+wizintel scan domain example.com --passive --authorized
+wizintel scan email user@example.com --passive --authorized
+wizintel scan username somehandle --passive --authorized
+wizintel scan github https://github.com/org/repo --passive --authorized
 ```
 
 Scans are completed when every selected collector succeeds, partial when some succeed,
 and failed when none succeed or no collectors are selected. Partial and failed scans
 exit with a nonzero status. Findings from failed collectors are retained when available.
+Each scan requires the operator to assert authorization with `--authorized`.
+If a report cannot be written, the case is marked failed and any incomplete default
+reports are removed. Stored findings can be used to regenerate the reports.
 
 Generate reports:
 
@@ -65,6 +68,7 @@ the masked reports. Existing masked reports are preserved. JSON records
 mode notice. Full-fidelity JSON includes all stored fields; HTML remains a summary;
 CSV remains a findings table and adds a `value` column for the original value while
 retaining `redacted_value`. CSV has no scan target or nested evidence in either mode.
+Cells that could be interpreted as spreadsheet formulas receive an apostrophe prefix.
 Only JSON is a complete structured export. Secrets already discarded by collectors
 cannot be recovered in any export mode.
 
@@ -93,5 +97,5 @@ reviewed reports rather than entire case directories.
 Active mode is refused in v1:
 
 ```bash
-wizintel scan domain example.com --active
+wizintel scan domain example.com --active --authorized
 ```

@@ -135,7 +135,7 @@ def scan_domain(
             "--authorized/--not-authorized",
             help="Confirm you are authorized to assess this target.",
         ),
-    ] = True,
+    ] = False,
 ) -> None:
     """Run passive domain OSINT collectors."""
     _run_scan("domain", value, passive, config_path, scope_note, authorized)
@@ -159,7 +159,7 @@ def scan_email(
             "--authorized/--not-authorized",
             help="Confirm you are authorized to assess this target.",
         ),
-    ] = True,
+    ] = False,
 ) -> None:
     """Run passive email-oriented OSINT where supported."""
     _run_scan("email", value, passive, config_path, scope_note, authorized)
@@ -183,7 +183,7 @@ def scan_username(
             "--authorized/--not-authorized",
             help="Confirm you are authorized to assess this target.",
         ),
-    ] = True,
+    ] = False,
 ) -> None:
     """Run Sherlock public profile discovery."""
     _run_scan("username", value, passive, config_path, scope_note, authorized)
@@ -207,7 +207,7 @@ def scan_github(
             "--authorized/--not-authorized",
             help="Confirm you are authorized to assess this target.",
         ),
-    ] = True,
+    ] = False,
 ) -> None:
     """Run safe public-repository TruffleHog checks."""
     _run_scan("github_repo", value, passive, config_path, scope_note, authorized)
